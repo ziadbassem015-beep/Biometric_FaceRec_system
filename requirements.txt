@@ -1,0 +1,5 @@
+deepface
+flask
+numpy
+scikit-learn
+tf-keras

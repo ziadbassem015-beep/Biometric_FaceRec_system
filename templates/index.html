@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Face Recognition Enrollment</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+<body>
+    <main class="app-shell">
+        <header class="topbar">
+            <div>
+                <h1>Face Recognition Enrollment</h1>
+                <p>{{ model_name }} biometric comparison, threshold {{ "%.2f"|format(threshold) }}</p>
+            </div>
+            <div class="count">{{ users|length }} enrolled</div>
+        </header>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <section class="messages" aria-label="Status messages">
+                    {% for category, message in messages %}
+                        <p class="message {{ category }}">{{ message }}</p>
+                    {% endfor %}
+                </section>
+            {% endif %}
+        {% endwith %}
+
+        <section class="workspace">
+            <form class="panel" action="{{ url_for('register') }}" method="post" enctype="multipart/form-data">
+                <h2>Register User</h2>
+
+                <label>
+                    Name
+                    <input name="name" required autocomplete="name">
+                </label>
+
+                <label>
+                    ID
+                    <input name="person_id" required autocomplete="off">
+                </label>
+
+                <label>
+                    Faculty
+                    <input name="faculty" required autocomplete="organization">
+                </label>
+
+                <label>
+                    Department
+                    <input name="department" required autocomplete="organization-title">
+                </label>
+
+                <div class="capture-area" data-camera="register">
+                    <input id="register-file" type="file" name="register_image" accept=".jpg,.jpeg,.jfif,.png,image/*">
+                    <input type="hidden" name="register_capture" data-capture-input>
+                    <video playsinline muted data-video></video>
+                    <canvas data-canvas></canvas>
+                    <img alt="Registration preview" data-preview>
+                    <div class="button-row">
+                        <button type="button" data-start>Start Camera</button>
+                        <button type="button" data-capture>Take Photo</button>
+                        <button type="button" data-stop>Stop</button>
+                    </div>
+                </div>
+
+                <button class="primary" type="submit">Save User</button>
+            </form>
+
+            <section class="panel">
+                <h2>Verify Face</h2>
+
+                <form action="{{ url_for('verify') }}" method="post" enctype="multipart/form-data">
+                    <div class="capture-area" data-camera="verify">
+                        <input id="verify-file" type="file" name="verify_image" accept=".jpg,.jpeg,.jfif,.png,image/*">
+                        <input type="hidden" name="verify_capture" data-capture-input>
+                        <video playsinline muted data-video></video>
+                        <canvas data-canvas></canvas>
+                        <img alt="Verification preview" data-preview>
+                        <div class="button-row">
+                            <button type="button" data-start>Start Camera</button>
+                            <button type="button" data-capture>Take Photo</button>
+                            <button type="button" data-stop>Stop</button>
+                        </div>
+                    </div>
+
+                    <button class="primary" type="submit">Verify</button>
+                </form>
+
+                {% if result %}
+                    <div class="result {% if result.is_match %}match{% else %}no-match{% endif %}">
+                        <h3>{% if result.is_match %}Match{% else %}No Match{% endif %}</h3>
+                        <p>Similarity: {{ "%.4f"|format(result.similarity) }}</p>
+                        <p>Name: {{ result.user.name }}</p>
+                        <p>ID: {{ result.user.person_id }}</p>
+                        <p>Faculty: {{ result.user.faculty }}</p>
+                        <p>Department: {{ result.user.department }}</p>
+                    </div>
+                {% endif %}
+            </section>
+        </section>
+
+        <section class="records">
+            <h2>Stored Users</h2>
+            {% if users %}
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>ID</th>
+                                <th>Faculty</th>
+                                <th>Department</th>
+                                <th>Created</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for user in users %}
+                                <tr>
+                                    <td>{{ user.name }}</td>
+                                    <td>{{ user.person_id }}</td>
+                                    <td>{{ user.faculty }}</td>
+                                    <td>{{ user.department }}</td>
+                                    <td>{{ user.created_at }}</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <p class="empty">No enrolled users yet.</p>
+            {% endif %}
+        </section>
+    </main>
+
+    <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+.venv/
+.uv-cache/
+__pycache__/
+*.pyc
+
+uploads/
+face_users.db
+*.jfif
+
+.env
+.deepface/
