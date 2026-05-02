@@ -1,6 +1,7 @@
 import base64
 import io
 import json
+import os
 import sqlite3
 import uuid
 from pathlib import Path
@@ -13,12 +14,12 @@ from face_rec import DEFAULT_THRESHOLD, MODEL_NAME, get_embedding
 
 
 BASE_DIR = Path(__file__).resolve().parent
-DATABASE_PATH = BASE_DIR / "face_users.db"
-UPLOAD_DIR = BASE_DIR / "uploads"
+DATABASE_PATH = Path(os.environ.get("DATABASE_PATH", BASE_DIR / "face_users.db"))
+UPLOAD_DIR = Path(os.environ.get("UPLOAD_DIR", BASE_DIR / "uploads"))
 ALLOWED_EXTENSIONS = {".jpg", ".jpeg", ".jfif", ".png"}
 
 app = Flask(__name__)
-app.config["SECRET_KEY"] = "face-rec-local-dev"
+app.config["SECRET_KEY"] = os.environ.get("SECRET_KEY", "face-rec-local-dev")
 
 
 def init_storage():

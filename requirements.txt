@@ -1,5 +1,6 @@
 deepface
 flask
+gunicorn
 numpy
 scikit-learn
 tf-keras
